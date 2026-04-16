@@ -1,0 +1,24 @@
+name: Update APK List
+on:
+  push:
+    paths:
+      - 'apks/**' # Se activa cuando subes algo a la carpeta 'apks'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Generate JSON list
+        run: |
+          cd apks
+          ls *.apk -1 | jq -R -s -c 'split("\n")[:-1]' > ../list.json
+          
+      - name: Commit and push
+        run: |
+          git config --global user.name "GitHub Action"
+          git config --global user.email "action@github.com"
+          git add list.json
+          git commit -m "Actualizada lista de aplicaciones" || exit 0
+          git push
